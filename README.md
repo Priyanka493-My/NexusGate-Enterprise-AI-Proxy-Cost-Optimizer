@@ -2,26 +2,32 @@
 
 NexusGate is a platform-agnostic enterprise Python gateway designed to stand between clients and LLM endpoints. It cuts API processing spending while establishing localized boundary defense controls.
 
-[ Company Employee / Client App ]
-│
-▼ (Sends HTTP POST Request to /v1/chat/completions)
-┌────────────────────────────────────────────────────────────────────────┐
-│                      NEXUSGATE PROXY GATEWAY                           │
-│                                                                        │
-│  1. 🛡️ INGRESS & GUARDRAIL LAYER (app/security/guardrail.py)          │
-│     Converts prompt to vector; queries ChromaDB for bad intent.         │
-│     ├── Threat Detected  ──> [BLOCK: HTTP 400 Bad Request]             │
-│     └── Clear Traffic    ──> [Proceed to Router]                       │
-│                                                                        │
-│  2. 🔀 DYNAMIC PATH ROUTER (app/router/engine.py)                      │
-│     Evaluates prompt token count against threshold (e.g., 150 tokens). │
-│     ├── Short / Low Complexity ──> Route to Cheap Model (Claude Haiku) │
-│     └── Long / High Complexity ──> Route to Premium Model (GPT-4o)      │
-└────────────────────────────────────────────────────────────────────────┘
-│
-▼ (Optimized & Protected Network Delivery via LiteLLM)
-[ Cloud AI Providers ] ──> (Returns response back through Proxy)
+### 🏗️ Architecture & Request Pipeline
 
+NexusGate intercepts incoming generative AI workloads, executing real-time threat evaluation and dynamic cost-allocation routing before payload delivery.
+
+```mermaid
+graph TD
+    A[👥 Client Application / User] -->|HTTP POST /v1/chat/completions| B(🛡️ Ingress Layer)
+    
+    subgraph NexusGate Proxy Gateway
+        B --> C{1. Vector Guardrail Check}
+        C -->|Threat Detected| D[❌ BLOCK: HTTP 400 Bad Request]
+        C -->|Clear Traffic| E{2. Dynamic Path Router}
+        
+        E -->|Short Payload < 150 Tokens| F[📉 Cheap Tier: GPT-4o-Mini]
+        E -->|Long Payload >= 150 Tokens| G[🚀 Premium Tier: GPT-4o]
+    end
+    
+    F -->|Universal LiteLLM Handshake| H[☁️ Downstream Cloud Providers]
+    G -->|Universal LiteLLM Handshake| H
+    H -->|Return JSON Payload| A
+
+    style D fill:#ffcccc,stroke:#ff0000,stroke-width:2px;
+    style B fill:#e1f5fe,stroke:#03a9f4,stroke-width:2px;
+    style F fill:#e8f5e9,stroke:#4caf50,stroke-width:1px;
+    style G fill:#fff3e0,stroke:#ff9800,stroke-width:1px;
+```
 
 ## ⚡ Core Operational Flow
 1. **Ingress Interception:** Validates requests against OpenAI chat-completion structural formats using FastAPI.

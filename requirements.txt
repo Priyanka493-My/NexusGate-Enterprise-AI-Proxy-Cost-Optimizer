@@ -1,0 +1,6 @@
+fastapi>=0.110.0
+uvicorn>=0.28.0
+litellm>=1.34.0
+chromadb>=0.4.24
+pyyaml>=6.0.1
+pydantic-settings>=2.2.1

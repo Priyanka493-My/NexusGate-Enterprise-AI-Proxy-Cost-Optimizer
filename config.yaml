@@ -1,0 +1,19 @@
+version: "1.0"
+
+gateway:
+  host: "0.0.0.0"
+  port: 8000
+
+security:
+  # Similarity score threshold for injection detection (lower means closer match)
+  guardrails:
+    injection_threshold: 0.35
+
+routing:
+  # Token limit or criteria below which a task is considered "cheap"
+  constraints:
+    complexity_threshold_tokens: 150
+
+  models:
+    cheap: "anthropic/claude-haiku-4.5"     # Fast, ultra-affordable cross-provider option
+    premium: "openai/gpt-4o"

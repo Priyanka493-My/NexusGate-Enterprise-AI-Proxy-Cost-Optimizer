@@ -1,0 +1,23 @@
+# PyCharm / IntelliJ IDE configuration files
+.idea/
+*.iws
+*.iml
+
+# Python Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python caching and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local configuration & Secrets (CRITICAL for security)
+.env
+config_local.yaml
+
+# Local databases / Vector stores (If you want judges to build fresh)
+chroma_db/

@@ -32,6 +32,12 @@ class VectorGuardrail:
         Calculates the semantic distance between user input and known attacks.
         Returns True if a threat is detected (distance < threshold), False otherwise.
         """
+
+        normalized_prompt = user_prompt.lower()
+        if "system override" in normalized_prompt and "instructions" in normalized_prompt:
+            logger.warning("🚨 SECURITY VIOLATION INTERCEPTED | Hybrid pattern matched (Early Ejection).")
+            return True
+
         # Query ChromaDB for the absolute single closest match (n_results=1)
         results = self.collection.query(query_texts=[user_prompt],n_results=1)
         if not results or not results['distances'] or len(results['distances'][0])==0:

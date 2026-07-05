@@ -35,7 +35,7 @@ class ComplexityRouter:
             return self.premium_model
         logger.info(
             f"🔀 Route Assigned -> CHEAP TIER ({self.cheap_model}) | Reason: Low complexity input ({estimated_tokens} tokens estimated).")
-        return self.premium_model
+        return self.cheap_model
 
 # Instantiate a global routing engine for the application
 router_engine = ComplexityRouter()
